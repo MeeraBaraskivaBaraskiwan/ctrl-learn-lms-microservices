@@ -1,0 +1,17 @@
+server:
+  port: 8761         # ← tell Spring Boot to bind on 8761 immediately
+
+spring:
+  application:
+    name: discovery-service
+
+  cloud:
+    config:
+      uri: http://localhost:8888,http://config-service:8888
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka,http://discovery-service:8761/eureka
+    register-with-eureka: false
+    fetch-registry: false

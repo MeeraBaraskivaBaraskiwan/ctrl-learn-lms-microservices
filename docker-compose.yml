@@ -1,0 +1,125 @@
+version: '3.8'
+
+services:
+  # 1) Config Server
+  config-service:
+    build:
+      context: ./config-service
+    ports:
+      - "8888:8888"
+    networks:
+      - spring-net
+
+  # 2) Eureka Registry
+  discovery-service:
+    build:
+      context: ./discovery-service
+    ports:
+      - "8761:8761"
+    depends_on:
+      - config-service
+    networks:
+      - spring-net
+
+  # 3) User Service
+  user-service:
+    build:
+      context: ./user-service
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8081"
+    depends_on:
+      - config-service
+      - discovery-service
+    environment:
+      # try localhost:8888 first (when running jars locally), then config-service:8888 (inside Docker)
+      - SPRING_CLOUD_CONFIG_URI=http://localhost:8888,http://config-service:8888
+      # same for Eureka: localhost when running locally, discovery-service inside Docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://localhost:8761/eureka,http://discovery-service:8761/eureka
+    networks:
+      - spring-net
+
+  # 4) Enrollment Service
+  enrollment-service:
+    build:
+      context: ./enrollment-service
+      dockerfile: Dockerfile
+    ports:
+      - "8083:8083"
+    depends_on:
+      - config-service
+      - discovery-service
+    environment:
+      - SPRING_CLOUD_CONFIG_URI=http://localhost:8888,http://config-service:8888
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://localhost:8761/eureka,http://discovery-service:8761/eureka
+    networks:
+      - spring-net
+
+  # 5) Course Service
+  course-service:
+    build:
+      context: ./course-service
+      dockerfile: Dockerfile
+    ports:
+      - "8082:8082"
+    depends_on:
+      - config-service
+      - discovery-service
+    environment:
+      - SPRING_CLOUD_CONFIG_URI=http://localhost:8888,http://config-service:8888
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://localhost:8761/eureka,http://discovery-service:8761/eureka
+    networks:
+      - spring-net
+
+  # 6) Course-Content Service
+  course-content-service:
+    build:
+      context: ./course-content-service
+      dockerfile: Dockerfile
+    ports:
+      - "8084:8084"
+    depends_on:
+      - config-service
+      - discovery-service
+    environment:
+      - SPRING_CLOUD_CONFIG_URI=http://localhost:8888,http://config-service:8888
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://localhost:8761/eureka,http://discovery-service:8761/eureka
+    networks:
+      - spring-net
+
+  # 7) Auth Service
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    ports:
+      - "8085:8085"
+    depends_on:
+      - config-service
+      - discovery-service
+    environment:
+      - JWT_SECRET=202201341M202201890L202201834LIbethlehemIbaraskivaIsaedIalaliIpowerpuffgirls
+      - SPRING_CLOUD_CONFIG_URI=http://localhost:8888,http://config-service:8888
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://localhost:8761/eureka,http://discovery-service:8761/eureka
+    networks:
+      - spring-net
+
+  # 8) API Gateway
+  api-gateway-service:
+    build:
+      context: ./api-gateway-service
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      - config-service
+      - discovery-service
+    environment:
+      - SPRING_CLOUD_CONFIG_URI=http://localhost:8888,http://config-service:8888
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://localhost:8761/eureka,http://discovery-service:8761/eureka
+    networks:
+      - spring-net
+
+networks:
+  spring-net:
+    driver: bridge

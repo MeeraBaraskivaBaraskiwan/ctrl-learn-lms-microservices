@@ -1,0 +1,14 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-service
+  cloud:
+    config:
+      server:
+        git:
+          uri: https://github.com/S25-SWER313/config-server-step-3-team.git
+          default-label: main
+          username: LaraSaed
+          password: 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

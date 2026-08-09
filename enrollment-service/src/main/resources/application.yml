@@ -1,0 +1,12 @@
+# user-service/src/main/resources/bootstrap.yml
+spring:
+  application:
+    name: enrollment-service
+
+  cloud:
+    config:
+      uri: http://localhost:8888,http://config-service:8888
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka,http://discovery-service:8761/eureka
